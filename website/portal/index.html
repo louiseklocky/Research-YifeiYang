@@ -37,7 +37,7 @@ a{color:#08776c}#message{background:#fff1d9;color:#753e0a;border-radius:10px;pad
 <h2 data-i="アカウント|Account"></h2>
 <form id="account">
 <div class="tabs"><button type="button" id="reg" data-i="新規登録|Register"></button><button type="button" id="login" data-i="ログイン|Sign in"></button></div>
-<label><span data-i="学籍番号|Student ID"></span><input name="student" autocomplete="username" pattern="[A-Za-z0-9_\\-]{1,32}" required placeholder="A123456"></label>
+<label><span data-i="学籍番号|Student number"></span><input name="student" autocomplete="username" pattern="[A-Za-z0-9_\\-]{1,32}" required placeholder="A123456"></label>
 <label id="namebox"><span data-i="氏名|Full name"></span><input name="name" autocomplete="name" maxlength="80" required></label>
 <label><span data-i="パスワード（8文字以上）|Password (8+ characters)"></span><input name="password" type="password" minlength="8" maxlength="128" required></label>
 <button class="primary" id="submitAccount"></button>
@@ -59,8 +59,8 @@ let en=localStorage.language==='en',register=true,state={},busy=false,error=''
 const t=s=>s.split('|')[+en]
 const errors={
  invalid:'入力内容を確認してください。|Check your account details.',
- taken:'登録済みの学籍番号です。|This student ID is already registered.',
- bad:'学籍番号またはパスワードが違います。|Incorrect student ID or password.',
+ taken:'登録済みの学籍番号です。|This student number is already registered.',
+ bad:'学籍番号またはパスワードが違います。|Incorrect student number or password.',
  expired:'再度ログインしてください。|Please sign in again.',
  limit:'1分後に再試行してください。|Try again in a minute.',
  format:'形式とサイズを確認してください。|Choose a supported, nonempty file up to 5 MiB.',
