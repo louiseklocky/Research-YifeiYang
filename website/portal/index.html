@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yifei Yang · Research Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#172944;font:16px/1.55 system-ui,sans-serif}
+header,main,footer{width:min(1060px,92%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:90px;font-weight:700}
+button,input,.pick{font:inherit;border-radius:10px;padding:12px 16px;border:1px solid #d6deea;background:white;color:inherit}
+button,.pick{cursor:pointer;font-weight:600}button:hover,.pick:hover{filter:brightness(.95)}button:disabled{opacity:.6;cursor:default}
+header button,#logout{padding:7px 13px;font-size:14px}
+.hero{background:#102e51;color:white;padding:46px 5%;border-radius:22px;position:relative;overflow:hidden}
+svg{position:absolute;right:-55px;top:-45px;width:550px;height:310px}
+h1{position:relative;font-size:clamp(26px,4vw,44px);letter-spacing:-.035em;margin:12px 0}
+small{letter-spacing:.16em;font-weight:700;color:#6ee2cb;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:22px 0}
+section{padding:30px;background:white;border:1px solid #e1e7ef;border-radius:18px}
+.auth{grid-row:span 2}h2{font-size:21px;margin:0 0 16px}p,footer{font-size:14px;color:#546783}footer{padding:4px 0 36px}
+.tabs{display:flex;padding:4px;background:#eef2f7;border-radius:12px;margin-bottom:22px}
+.tabs button{flex:1;border:none;background:transparent;color:#53637a}
+.tabs .active{background:white;color:#105d57;box-shadow:0 2px 5px #1232}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0}input:not([type=checkbox]){display:block;width:100%;margin-top:6px}
+.primary{background:#08776c;color:white;border:none;width:100%;margin-top:10px}
+.pick{display:block;border:1px dashed #809ab1;background:#f6fafc;text-align:center;overflow-wrap:anywhere}
+a{color:#08776c}#message{background:#fff1d9;color:#753e0a;border-radius:10px;padding:12px;margin-top:14px}#message:empty,[hidden]{display:none!important}
+#who{overflow-wrap:anywhere;font-size:26px}#date{position:relative;color:#c1dfef}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:14px}section{padding:22px}svg{opacity:.35;right:-260px}header{height:74px}.hero{padding:30px 20px}footer{flex-wrap:wrap}}
+</style>
+<header><span>Yifei Yang <span style="color:#08776c">/</span> Research</span><button id="lang">English</button></header>
+<main>
+<div class="hero"><svg viewBox="0 0 550 310" aria-hidden="true" fill="none" stroke="#57dfca"></svg>
+<small>RESEARCH PORTAL</small><h1 data-i="研究室ポータル|Research portal"></h1><div id="date"></div></div>
+<div id="message" role="alert"></div>
+<div class="grid">
+<section class="auth">
+<h2 data-i="アカウント|Account"></h2>
+<form id="account">
+<div class="tabs"><button type="button" id="reg" data-i="新規登録|Register"></button><button type="button" id="login" data-i="ログイン|Sign in"></button></div>
+<label><span data-i="学籍番号|Student ID"></span><input name="student" autocomplete="username" pattern="[A-Za-z0-9_\\-]{1,32}" required placeholder="A123456"></label>
+<label id="namebox"><span data-i="氏名|Full name"></span><input name="name" autocomplete="name" maxlength="80" required></label>
+<label><span data-i="パスワード（8文字以上）|Password (8+ characters)"></span><input name="password" type="password" minlength="8" maxlength="128" required></label>
+<button class="primary" id="submitAccount"></button>
+</form>
+<div id="profile" hidden><strong id="who"></strong><p data-i="ログイン中|Signed in"></p><button id="logout" data-i="ログアウト|Sign out"></button></div>
+</section>
+<section><h2 data-i="本日の出席|Daily attendance"></h2><p id="status"></p><button class="primary" id="check"></button></section>
+<section><h2 data-i="ファイル提出|File submission"></h2>
+<form id="upload"><label class="pick" tabindex="0" role="button" id="choose"><span id="filename"></span><input id="file" type="file" accept=".pdf,.pptx,.docx,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.zip" hidden></label>
+<p>PDF · PPTX · DOCX · XLSX · CSV · TXT · PNG · JPG · ZIP　≤ 5 MiB</p>
+<label><input type="checkbox" id="consent" required> <span data-i="個人情報を含まないことを確認し、GitHub での一般公開に同意します。|My file contains no personal information. I agree to publish it publicly on GitHub."></span></label>
+<button class="primary" id="send"></button><p id="notice"></p><a hidden id="result" target="_blank" rel="noopener" data-i="提出したファイルを見る ↗|View submitted file ↗"></a></form></section>
+</div></main>
+<footer>Yifei Yang · Research <a href="https://github.com/louiseklocky/Research-YifeiYang/tree/main/downloads" data-i="公開資料 ↗|Public files ↗"></a></footer>
+<script>
+const $=id=>document.getElementById(id)
+document.querySelector('svg').innerHTML=Array.from({length:35},(_,i)=>'<path opacity=".55" d="M0 '+(210+i*3)+' C170 '+(210-i*7)+' 235 '+(480-i*12)+' 560 '+(20+i*5)+'"/>').join('')
+let en=localStorage.language==='en',register=true,state={},busy=false,error=''
+const t=s=>s.split('|')[+en]
+const errors={
+ invalid:'入力内容を確認してください。|Check your account details.',
+ taken:'登録済みの学籍番号です。|This student ID is already registered.',
+ bad:'学籍番号またはパスワードが違います。|Incorrect student ID or password.',
+ expired:'再度ログインしてください。|Please sign in again.',
+ limit:'1分後に再試行してください。|Try again in a minute.',
+ format:'形式とサイズを確認してください。|Choose a supported, nonempty file up to 5 MiB.',
+ offline:'アップロードは未設定です。|Uploads are not configured.',
+ failed:'処理を完了できませんでした。|Could not complete the request.'
+}
+function render(){
+ document.documentElement.lang=en?'en':'ja'
+ document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i))
+ $('lang').textContent=en?'日本語':'English'
+ $('message').textContent=error?t(errors[error]||errors.failed):''
+ $('date').textContent=state.today?new Date(state.today+'T00:00:00Z').toLocaleDateString(en?'en-US':'ja-JP',{dateStyle:'full',timeZone:'UTC'})+' · JST':''
+ const signed=!!state.name
+ $('account').hidden=signed
+ $('profile').hidden=!signed
+ $('who').textContent=state.name||''
+ $('namebox').hidden=!register
+ $('account').elements.name.disabled=!register
+ $('account').elements.password.autocomplete=register?'new-password':'current-password'
+ $('reg').className=register?'active':''
+ $('login').className=register?'':'active'
+ $('submitAccount').textContent=register?t('アカウントを作成|Create account'):$('login').textContent
+ $('status').textContent=t(!signed?'ログイン後に出席登録とファイル提出ができます。|Sign in to check in and submit files.':state.checked?'本日の出席を記録しました。|Your attendance is recorded for today.':'日本時間で1日1回登録できます。|Check in once per day, Japan time.')
+ $('check').textContent=t(state.checked?'✓ 出席済み|✓ Checked in':'出席を登録|Check in')
+ $('check').disabled=!signed||state.checked||busy
+ $('filename').textContent=$('file').files[0]?.name||t('＋ ファイルを選択|＋ Choose file')
+ $('send').textContent=t('GitHub に公開|Publish to GitHub')
+ $('notice').textContent=state.enabled===false?t(errors.offline):''
+ $('send').disabled=busy||!signed||!state.enabled||!$('file').files.length||!$('consent').checked
+ for(const id of ['submitAccount','logout','file','consent','reg','login']) $(id).disabled=busy
+}
+async function run(action,options){
+ if(busy)return
+ busy=true;error='';render()
+ try{
+ const r=await fetch('/'+action,options), data=await r.json()
+ if(!r.ok){error=data;if(data==='expired') state={};return}
+ if(action==='upload'){
+ $('upload').reset();$('result').href=data.link;$('result').hidden=false
+ }else{
+ state=data
+ if(action!=='state')$('account').reset()
+ if(!state.name){$('upload').reset();$('result').hidden=true}
+ }
+ }catch{error='failed'}finally{busy=false;render()}
+}
+$('lang').onclick=()=>{en=!en;localStorage.language=en?'en':'ja';render()}
+$('reg').onclick=$('login').onclick=e=>{register=e.target.id==='reg';error='';render()}
+$('account').onsubmit=e=>{e.preventDefault();run(register?'register':'login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))})}
+for(const id of ['logout','check']) $(id).onclick=()=>run(id,{method:'POST'})
+$('choose').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}}
+$('file').onchange=()=>{$('consent').checked=false;$('result').hidden=true;render()}
+$('consent').onchange=render
+$('upload').onsubmit=e=>{
+ e.preventDefault()
+ const f=$('file').files[0]
+ if(!f?.size||f.size>5242880){error='format';return render()}
+ run('upload',{method:'POST',headers:{'X-Extension':f.name.split('.').pop().toLowerCase(),'X-Public':'yes'},body:f})
+}
+run('state')
+setInterval(()=>{if(state.today!==new Date(Date.now()+32400000).toISOString().slice(0,10))run('state')},30000)
+</script></html>
