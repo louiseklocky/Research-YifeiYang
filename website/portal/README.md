@@ -22,14 +22,11 @@ GitHub トークンがなくても登録・出席機能は利用できます。
 - Back up portal.sqlite privately. Sessions expire after 12 hours or restart. Attendance uses Japan time.
 - portal.sqlite は非公開で保管してください。ログインは12時間または再起動で失効し、出席は日本時間で記録されます。
 
-## Public files / 公開資料
+## Attendance / 出席確認
 
-Visit /downloads. The recursive GitHub listing is cached for 90 seconds.
-The bundled 18 slide previews match only the original PPTX blob SHA.
-Other PPTX, DOCX and XLSX previews use Microsoft Office Viewer when opened.
-PDF, common images and plain text are displayed locally in the browser.
-Unsupported formats such as ZIP are download-only.
-
-/downloads にはサブフォルダーも表示されます。一覧は90秒間キャッシュされます。
-既存の発表資料は全18ページを画像で表示します。その他の Office ファイルは
-プレビュー時に Microsoft のビューアーを使用します。ZIP などはダウンロードのみです。
+On the server Mac, double-click attendance.command and press Enter for today
+or enter YYYY-MM-DD (Japan time). Alternatively run ./attendance.command YYYY-MM-DD.
+Requires sqlite3 and the same DATA_DIR as the server. The list uses current
+accounts, including those registered after the selected day. -- means no record.
+サーバーの Mac で attendance.command を開き、日付を入力します（空欄は日本時間の本日）。
+現在の全登録者を表示します。-- は指定日の記録なしを表します。
