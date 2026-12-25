@@ -21,3 +21,15 @@ GitHub トークンがなくても登録・出席機能は利用できます。
 - 提出ファイルは最大 5 MiB で一般公開されます。ファイル名はランダム化されますが、内容・メタデータは残ります。拡張子のみ確認します。在籍確認は行わないため、授業用には学内認証とアクセス制限を設定してください。
 - Back up portal.sqlite privately. Sessions expire after 12 hours or restart. Attendance uses Japan time.
 - portal.sqlite は非公開で保管してください。ログインは12時間または再起動で失効し、出席は日本時間で記録されます。
+
+## Public files / 公開資料
+
+Visit /downloads. The recursive GitHub listing is cached for 90 seconds.
+The bundled 18 slide previews match only the original PPTX blob SHA.
+Other PPTX, DOCX and XLSX previews use Microsoft Office Viewer when opened.
+PDF, common images and plain text are displayed locally in the browser.
+Unsupported formats such as ZIP are download-only.
+
+/downloads にはサブフォルダーも表示されます。一覧は90秒間キャッシュされます。
+既存の発表資料は全18ページを画像で表示します。その他の Office ファイルは
+プレビュー時に Microsoft のビューアーを使用します。ZIP などはダウンロードのみです。

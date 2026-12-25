@@ -13,6 +13,24 @@ CREATE TABLE IF NOT EXISTS attendance(id TEXT,day TEXT,stamp INTEGER,PRIMARY KEY
 CREATE TABLE IF NOT EXISTS uploads(id TEXT,path TEXT PRIMARY KEY,stamp INTEGER);`)
 const sql=q=>db.prepare(q)
 const html=readFileSync(new URL('./index.html',import.meta.url))
+const library=readFileSync(new URL('./downloads.html',import.meta.url))
+let listing,refreshAt=0,pending
+async function files(){
+  if(Date.now()<refreshAt) return listing
+  if(!pending) pending=(async()=>{
+    const response=await fetch('https://api.github.com/repos/'+repo+'/git/trees/main?recursive=1',{
+      headers:token?{Authorization:'Bearer '+token}:{},signal:AbortSignal.timeout(10000)
+    })
+    if(!response.ok) throw Error()
+    const {tree,truncated}=await response.json()
+    if(truncated) throw Error()
+    listing=tree.filter(f=>f.type==='blob'&&f.mode!=='120000'&&f.path.startsWith('downloads/')&&!f.path.endsWith('/.gitkeep'))
+      .map(({path,size,sha})=>({path,size,sha}))
+    refreshAt=Date.now()+90000
+    return listing
+  })().finally(()=>{pending=null})
+  return pending
+}
 const sessions=new Map(), rates=new Map()
 const day=()=>new Date(Date.now()+32400000).toISOString().slice(0,10)
 const token=process.env.GITHUB_TOKEN
@@ -34,6 +52,20 @@ createServer(async(req,res)=>{
   }
   try{
     const path=req.url
+    if(req.method==='GET' && path==='/files'){
+      try{return reply(200,{items:await files()})}
+      catch{return reply(503,{items:listing||[],stale:true})}
+    }
+    if(req.method==='GET' && /^\/slides\/slide-(0[1-9]|1[0-8])\.jpg$/.test(path)){
+      const image=readFileSync(new URL('.'+path,import.meta.url))
+      res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'public,max-age=86400'})
+      return res.end(image)
+    }
+    if(req.method==='GET' && path==='/downloads'){
+      res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' blob:; frame-src blob: https://view.officeapps.live.com; frame-ancestors 'none'; base-uri 'none'")
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
+      return res.end(library)
+    }
     if(req.method==='GET' && path==='/'){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
       return res.end(html)
@@ -99,6 +131,7 @@ createServer(async(req,res)=>{
         signal:AbortSignal.timeout(45000)
       })
       if(result.status!==201) return reply(502,'failed')
+      refreshAt=0
       sql('INSERT INTO uploads VALUES(?,?,?)').run(id,target,Date.now())
       return reply(201,{link:'https://github.com/'+repo+'/blob/main/'+target})
     }

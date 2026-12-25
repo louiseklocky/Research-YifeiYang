@@ -25,8 +25,9 @@ label{display:block;font-size:14px;font-weight:600;margin:14px 0}input:not([type
 a{color:#08776c}#message{background:#fff1d9;color:#753e0a;border-radius:10px;padding:12px;margin-top:14px}#message:empty,[hidden]{display:none!important}
 #who{overflow-wrap:anywhere;font-size:26px}#date{position:relative;color:#c1dfef}
 @media(max-width:760px){.grid{grid-template-columns:1fr;gap:14px}section{padding:22px}svg{opacity:.35;right:-260px}header{height:74px}.hero{padding:30px 20px}footer{flex-wrap:wrap}}
+@media(max-width:500px){header{font-size:13px}header .row{gap:7px}header button{padding:6px}}
 </style>
-<header><span>Yifei Yang <span style="color:#08776c">/</span> Research</span><button id="lang">English</button></header>
+<header><span>Yifei Yang <span style="color:#08776c">/</span> Research</span><div class="row"><a href="/downloads" data-i="公開資料|Files"></a><button id="lang">English</button></div></header>
 <main>
 <div class="hero"><svg viewBox="0 0 550 310" aria-hidden="true" fill="none" stroke="#57dfca"></svg>
 <small>RESEARCH PORTAL</small><h1 data-i="研究室ポータル|Research portal"></h1><div id="date"></div></div>
@@ -50,7 +51,7 @@ a{color:#08776c}#message{background:#fff1d9;color:#753e0a;border-radius:10px;pad
 <label><input type="checkbox" id="consent" required> <span data-i="個人情報を含まないことを確認し、GitHub での一般公開に同意します。|My file contains no personal information. I agree to publish it publicly on GitHub."></span></label>
 <button class="primary" id="send"></button><p id="notice"></p><a hidden id="result" target="_blank" rel="noopener" data-i="提出したファイルを見る ↗|View submitted file ↗"></a></form></section>
 </div></main>
-<footer>Yifei Yang · Research <a href="https://github.com/louiseklocky/Research-YifeiYang/tree/main/downloads" data-i="公開資料 ↗|Public files ↗"></a></footer>
+<footer>Yifei Yang · Research <a href="/downloads" data-i="公開資料 →|Public files →"></a></footer>
 <script>
 const $=id=>document.getElementById(id)
 document.querySelector('svg').innerHTML=Array.from({length:35},(_,i)=>'<path opacity=".55" d="M0 '+(210+i*3)+' C170 '+(210-i*7)+' 235 '+(480-i*12)+' 560 '+(20+i*5)+'"/>').join('')
